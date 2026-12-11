@@ -1,0 +1,1399 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VR Football Life</title>
+
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{background:#07110c;color:white;font-family:Arial,sans-serif;overflow:hidden}
+
+#game{position:fixed;inset:0}
+
+canvas{display:block}
+
+#menu{
+
+ position:fixed;inset:0;z-index:3;display:flex;align-items:center;
+
+ padding:6%;background:linear-gradient(90deg,#030c07f5,#030c0790,transparent);
+
+}
+
+.content{width:min(440px,90vw)}
+
+.logo{color:#a8ff60;font-size:14px;font-weight:bold;letter-spacing:5px;margin-bottom:34px}
+
+h1{font-size:clamp(48px,9vw,82px);line-height:.9;font-weight:900;letter-spacing:-5px;margin-bottom:20px}
+
+h1 span{color:#a8ff60}
+
+.description{color:#c0cec3;line-height:1.6;margin-bottom:28px}
+
+button{cursor:pointer;border:0;border-radius:8px;padding:16px;font-weight:bold;font-size:13px}
+
+.menu-button{
+
+ width:100%;text-align:left;margin-bottom:10px;background:#14251a;
+
+ color:white;border:1px solid #ffffff25;display:flex;justify-content:space-between;
+
+}
+
+.menu-button:hover{background:#25452b;border-color:#a8ff60}
+
+.menu-button.primary{background:#a8ff60;color:#07110c}
+
+.menu-button small{display:block;margin-top:5px;opacity:.7;font-weight:normal}
+
+#parks,#settings{
+
+ display:none;position:fixed;z-index:4;inset:0;background:#07110cf5;
+
+ padding:7%;overflow-y:auto;
+
+}
+
+.park-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:25px}
+
+.park{
+
+ min-height:120px;text-align:left;color:white;
+
+ background:linear-gradient(140deg,#244a30,#101d15);
+
+ border:1px solid #ffffff30;
+
+}
+
+.park:hover{border-color:#a8ff60}
+
+.park span{display:block;margin-top:8px;color:#a8ff60;font-size:11px}
+
+#hud{
+
+ display:none;position:fixed;top:18px;left:50%;transform:translateX(-50%);
+
+ background:#07110ce8;border:1px solid #ffffff30;padding:12px 24px;
+
+ border-radius:10px;text-align:center;z-index:3;min-width:150px;
+
+}
+
+#hud strong{font-size:23px}
+
+#hud small{display:block;color:#a8ff60;margin-top:5px;letter-spacing:2px}
+
+#exit{
+
+ display:none;position:fixed;bottom:20px;right:20px;z-index:5;
+
+ background:#a8ff60;color:#07110c;
+
+}
+
+#hint{
+
+ position:fixed;bottom:20px;left:20px;z-index:3;color:white;
+
+ background:#07110cbb;padding:10px 13px;border-radius:8px;
+
+ font-size:12px;display:none;
+
+}
+
+#loading{
+
+ display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+
+ z-index:8;background:#07110ce8;padding:15px 20px;border-radius:8px;
+
+}
+
+#crosshair{
+
+ display:none;position:fixed;left:50%;top:50%;width:5px;height:5px;
+
+ background:white;border-radius:50%;transform:translate(-50%,-50%);
+
+ z-index:2;pointer-events:none;
+
+}
+
+@media(max-width:600px){
+
+ #menu{padding:7%}h1{font-size:57px}
+
+}
+
+</style>
+
+<script type="importmap">
+
+{
+
+ "imports":{
+
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+
+ }
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div id="menu">
+
+ <div class="content">
+
+  <div class="logo">VR FOOTBALL LIFE</div>
+
+  <h1>LIVE THE<br><span>GAME.</span></h1>
+
+  <p class="description">
+
+   Your football career. Your city. Your world.
+
+   Experience football in virtual reality.
+
+  </p>
+
+  <button class="menu-button primary" onclick="showParks()">
+
+   <div>FOOTBALL<small>Join a public football park</small></div>
+
+   <span>↗</span>
+
+  </button>
+
+  <button class="menu-button" onclick="startCity()">
+
+   <div>OPEN WORLD<small>Explore the city</small></div>
+
+   <span>↗</span>
+
+  </button>
+
+  <button class="menu-button" onclick="openSettings()">
+
+   <div>SETTINGS<small>Game options</small></div>
+
+   <span>⚙</span>
+
+  </button>
+
+ </div>
+
+</div>
+
+<div id="parks">
+
+ <h1 style="font-size:42px">CHOOSE YOUR <span style="color:#a8ff60">PARK.</span></h1>
+
+ <p style="color:#aab8ae;margin-top:12px">Choose somewhere to play.</p>
+
+ <div class="park-grid">
+
+  <button class="park" onclick="startFootball('Riverside Park')">
+
+   RIVERSIDE PARK<span>Outdoor · Grass</span>
+
+  </button>
+
+  <button class="park" onclick="startFootball('The Cage')">
+
+   THE CAGE<span>Street football</span>
+
+  </button>
+
+  <button class="park" onclick="startFootball('Academy Grounds')">
+
+   ACADEMY GROUNDS<span>Training pitch</span>
+
+  </button>
+
+  <button class="park" onclick="startFootball('Sunset Park')">
+
+   SUNSET PARK<span>Evening football</span>
+
+  </button>
+
+ </div>
+
+ <button style="margin-top:25px" onclick="closeParks()">BACK</button>
+
+</div>
+
+<div id="settings">
+
+ <h1 style="font-size:42px">GAME <span>SETTINGS.</span></h1>
+
+ <p style="margin:20px 0;color:#aab8ae">VR Football Life prototype settings.</p>
+
+ <p style="margin-bottom:15px">Graphics quality: High (automatically limited by device)</p>
+
+ <button onclick="closeSettings()">BACK</button>
+
+</div>
+
+<div id="hud">
+
+ <strong id="score">0 - 0</strong>
+
+ <small id="mode">FOOTBALL PARK</small>
+
+</div>
+
+<div id="hint">WASD: Move · Mouse: Look · Click: Kick · ESC: Exit</div>
+
+<div id="crosshair"></div>
+
+<div id="loading">Loading world...</div>
+
+<button id="exit" onclick="exitWorld()">EXIT WORLD</button>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+import {VRButton} from 'three/addons/webxr/VRButton.js';
+
+const mount=document.querySelector('#game');
+
+const scene=new THREE.Scene();
+
+scene.background=new THREE.Color(0x9bb7c5);
+
+scene.fog=new THREE.Fog(0x9bb7c5,75,210);
+
+const camera=new THREE.PerspectiveCamera(
+
+ 75,innerWidth/innerHeight,.1,500
+
+);
+
+camera.position.set(0,1.7,8);
+
+const renderer=new THREE.WebGLRenderer({
+
+ antialias:true,
+
+ powerPreference:'high-performance'
+
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.shadowMap.enabled=true;
+
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure=1.1;
+
+renderer.xr.enabled=true;
+
+mount.appendChild(renderer.domElement);
+
+document.body.appendChild(VRButton.createButton(renderer));
+
+/* LIGHTING */
+
+scene.add(new THREE.HemisphereLight(0xdceeff,0x34452c,2));
+
+const sunlight=new THREE.DirectionalLight(0xfff1d5,2.4);
+
+sunlight.position.set(-30,45,25);
+
+sunlight.castShadow=true;
+
+sunlight.shadow.mapSize.set(1024,1024);
+
+sunlight.shadow.camera.left=-65;
+
+sunlight.shadow.camera.right=65;
+
+sunlight.shadow.camera.top=65;
+
+sunlight.shadow.camera.bottom=-65;
+
+scene.add(sunlight);
+
+/* WORLD */
+
+const world=new THREE.Group();
+
+scene.add(world);
+
+const clock=new THREE.Clock();
+
+let gameMode='none';
+
+let ball=null;
+
+let ballVelocity=new THREE.Vector3();
+
+let score=0;
+
+let audioContext=null;
+
+let audioMaster=null;
+
+let lastKick=0;
+
+const keys={};
+
+function material(color,roughness=1,metalness=0){
+
+ return new THREE.MeshStandardMaterial({
+
+  color,roughness,metalness
+
+ });
+
+}
+
+function makeBox(parent,w,h,d,mat,x,y,z){
+
+ const mesh=new THREE.Mesh(
+
+  new THREE.BoxGeometry(w,h,d),mat
+
+ );
+
+ mesh.position.set(x,y,z);
+
+ mesh.castShadow=true;
+
+ mesh.receiveShadow=true;
+
+ parent.add(mesh);
+
+ return mesh;
+
+}
+
+function makeGround(){
+
+ const ground=new THREE.Mesh(
+
+  new THREE.PlaneGeometry(220,220),
+
+  material(0x477b3e)
+
+ );
+
+ ground.rotation.x=-Math.PI/2;
+
+ ground.position.y=-.1;
+
+ ground.receiveShadow=true;
+
+ world.add(ground);
+
+}
+
+/* TREES */
+
+function makeTree(x,z,scale=1){
+
+ const trunk=new THREE.Mesh(
+
+  new THREE.CylinderGeometry(.16,.25,2.5,8),
+
+  material(0x61432c)
+
+ );
+
+ trunk.position.set(x,1.25*scale,z);
+
+ trunk.scale.setScalar(scale);
+
+ trunk.castShadow=true;
+
+ world.add(trunk);
+
+ const leaves=new THREE.Mesh(
+
+  new THREE.IcosahedronGeometry(1.5,1),
+
+  material(0x285c35)
+
+ );
+
+ leaves.position.set(x,3.2*scale,z);
+
+ leaves.scale.setScalar(scale);
+
+ leaves.castShadow=true;
+
+ world.add(leaves);
+
+}
+
+function makeParkTrees(){
+
+ for(let i=0;i<45;i++){
+
+  const x=(Math.random()-.5)*120;
+
+  const z=(Math.random()-.5)*100;
+
+  if(Math.abs(x)<37 && Math.abs(z)<27)continue;
+
+  makeTree(x,z,.8+Math.random()*.6);
+
+ }
+
+}
+
+/* FOOTBALL PITCH */
+
+function pitchLine(x,z,w,d){
+
+ makeBox(world,w,.025,d,material(0xffffff),x,.06,z);
+
+}
+
+function makePitch(){
+
+ makeGround();
+
+ makeBox(world,52,.08,34,material(0x397c3c),0,-.015,0);
+
+ for(let i=0;i<8;i++){
+
+  makeBox(
+
+   world,6.5,.015,34,
+
+   material(i%2?0x397c3c:0x438846),
+
+   -22.75+i*6.5,.04,0
+
+  );
+
+ }
+
+ pitchLine(0,-17,52,.12);
+
+ pitchLine(0,17,52,.12);
+
+ pitchLine(-26,0,.12,34);
+
+ pitchLine(26,0,.12,34);
+
+ pitchLine(0,0,.12,34);
+
+ const centreCircle=new THREE.Mesh(
+
+  new THREE.RingGeometry(4.95,5.08,64),
+
+  material(0xffffff)
+
+ );
+
+ centreCircle.rotation.x=-Math.PI/2;
+
+ centreCircle.position.y=.07;
+
+ world.add(centreCircle);
+
+ const spot=new THREE.Mesh(
+
+  new THREE.CircleGeometry(.12,16),
+
+  material(0xffffff)
+
+ );
+
+ spot.rotation.x=-Math.PI/2;
+
+ spot.position.y=.075;
+
+ world.add(spot);
+
+ /* GOALS */
+
+ for(const side of [-1,1]){
+
+  const z=side*17.6;
+
+  const white=material(0xffffff);
+
+  makeBox(world,.15,2.4,.15,white,-26,1.2,z);
+
+  makeBox(world,.15,2.4,.15,white,-18.7,1.2,z);
+
+  makeBox(world,7.4,.15,.15,white,-22.35,2.4,z);
+
+  const net=new THREE.Mesh(
+
+   new THREE.PlaneGeometry(7.2,2.3,12,8),
+
+   new THREE.MeshBasicMaterial({
+
+    color:0xffffff,
+
+    wireframe:true,
+
+    transparent:true,
+
+    opacity:.2
+
+   })
+
+  );
+
+  net.position.set(-22.35,1.2,z+side*1.5);
+
+  world.add(net);
+
+ }
+
+ /* PENALTY AREAS */
+
+ for(const side of [-1,1]){
+
+  const z=side*13;
+
+  pitchLine(-21,z,10,.1);
+
+  pitchLine(-21,side*17,10,.1);
+
+  pitchLine(-16,side*15,.1,4);
+
+ }
+
+ makeParkTrees();
+
+ makeStadium();
+
+}
+
+/* STADIUM */
+
+function makeStadium(){
+
+ for(const side of [-1,1]){
+
+  makeBox(
+
+   world,65,4,8,material(0x303c42),
+
+   0,2.1,side*25
+
+  );
+
+  for(let row=0;row<5;row++){
+
+   for(let seat=-25;seat<=25;seat+=2){
+
+    makeBox(
+
+     world,1.5,.35,.9,
+
+     material(row%2?0x9b3030:0x263c70),
+
+     seat,4+row*.45,side*(21+row*1.2)
+
+    );
+
+   }
+
+  }
+
+ }
+
+ for(let x=-28;x<=28;x+=14){
+
+  makeBox(world,.25,14,.25,material(0x454f53),x,7,-30);
+
+  makeBox(world,3,.3,.7,material(0xe8f3ff),x,14,-30);
+
+ }
+
+}
+
+/* CITY */
+
+function makeCity(){
+
+ makeGround();
+
+ const road=material(0x252a2e);
+
+ const pavement=material(0x777b76);
+
+ makeBox(world,160,.18,15,road,0,.02,0);
+
+ makeBox(world,160,.2,2,pavement,0,.08,9);
+
+ makeBox(world,160,.2,2,pavement,0,.08,-9);
+
+ for(let x=-75;x<80;x+=10){
+
+  makeBox(world,4,.025,.12,material(0xe9e2bf),x,.14,0);
+
+ }
+
+ const colours=[
+
+  0xb7a18a,0x9caaa8,0xc0b8a6,
+
+  0x777f83,0xa28c79,0x8c9993
+
+ ];
+
+ const glass=new THREE.MeshStandardMaterial({
+
+  color:0x9ab9c7,
+
+  roughness:.3,
+
+  metalness:.1,
+
+  emissive:0x142630
+
+ });
+
+ for(let i=0;i<30;i++){
+
+  const side=i%2?1:-1;
+
+  const x=-67+Math.floor(i/2)*9;
+
+  const z=side*(17+Math.random()*5);
+
+  const width=7+Math.random()*2;
+
+  const height=8+Math.random()*12;
+
+  const depth=7+Math.random()*3;
+
+  makeBox(
+
+   world,width,height,depth,
+
+   material(colours[i%colours.length]),
+
+   x,height/2,z
+
+  );
+
+  const floors=Math.floor(height/2.5);
+
+  for(let f=0;f<floors;f++){
+
+   for(let c=0;c<2;c++){
+
+    makeBox(
+
+     world,1.15,1.25,.06,glass,
+
+     x+(c-.5)*2.5,
+
+     1.8+f*2.5,
+
+     z-side*(depth/2+.04)
+
+    );
+
+   }
+
+  }
+
+  // Rooftop details
+
+  if(i%3===0){
+
+   makeBox(
+
+    world,2,.8,2,material(0x62696a),
+
+    x,height+.4,z
+
+   );
+
+  }
+
+ }
+
+ /* STREET LIGHTS */
+
+ for(let x=-65;x<70;x+=18){
+
+  makeBox(world,.15,6,.15,material(0x454c4e),x,3,11);
+
+  makeBox(world,1,.12,.12,material(0xe6e4ca),x+.4,5.8,11);
+
+ }
+
+ /* PARK AREAS */
+
+ for(let i=0;i<25;i++){
+
+  const x=-70+i*6;
+
+  makeTree(x,14,.7);
+
+ }
+
+}
+
+/* FOOTBALL */
+
+function createBall(){
+
+ const group=new THREE.Group();
+
+ const ballMesh=new THREE.Mesh(
+
+  new THREE.SphereGeometry(.35,32,24),
+
+  new THREE.MeshStandardMaterial({
+
+   color:0xf5f3e9,
+
+   roughness:.6
+
+  })
+
+ );
+
+ ballMesh.castShadow=true;
+
+ group.add(ballMesh);
+
+ const black=material(0x202326);
+
+ for(let i=0;i<5;i++){
+
+  const mark=new THREE.Mesh(
+
+   new THREE.CircleGeometry(.09,5),
+
+   black
+
+  );
+
+  const angle=i*Math.PI*2/5;
+
+  mark.position.set(
+
+   Math.cos(angle)*.29,
+
+   .13,
+
+   Math.sin(angle)*.29
+
+  );
+
+  mark.lookAt(
+
+   mark.position.clone().multiplyScalar(2)
+
+  );
+
+  group.add(mark);
+
+ }
+
+ group.position.set(0,.36,-3);
+
+ world.add(group);
+
+ ball=group;
+
+ ballVelocity.set(0,0,0);
+
+}
+
+/* SOUND EFFECTS */
+
+function unlockAudio(){
+
+ if(!audioContext){
+
+  audioContext=new(
+
+   window.AudioContext||window.webkitAudioContext
+
+  )();
+
+  audioMaster=audioContext.createGain();
+
+  audioMaster.gain.value=.35;
+
+  audioMaster.connect(audioContext.destination);
+
+ }
+
+ if(audioContext.state==='suspended'){
+
+  audioContext.resume();
+
+ }
+
+}
+
+function sound(freq,duration,type='sine',volume=.2){
+
+ if(!audioContext)return;
+
+ const oscillator=audioContext.createOscillator();
+
+ const gain=audioContext.createGain();
+
+ oscillator.type=type;
+
+ oscillator.frequency.value=freq;
+
+ gain.gain.setValueAtTime(volume,audioContext.currentTime);
+
+ gain.gain.exponentialRampToValueAtTime(
+
+  .001,audioContext.currentTime+duration
+
+ );
+
+ oscillator.connect(gain);
+
+ gain.connect(audioMaster);
+
+ oscillator.start();
+
+ oscillator.stop(audioContext.currentTime+duration);
+
+}
+
+function kickSound(){
+
+ unlockAudio();
+
+ sound(110,.12,'triangle',.35);
+
+ sound(65,.09,'sine',.18);
+
+}
+
+function whistleSound(){
+
+ unlockAudio();
+
+ sound(1700,.25,'sine',.15);
+
+ setTimeout(()=>sound(1500,.3,'sine',.15),250);
+
+}
+
+function goalSound(){
+
+ unlockAudio();
+
+ [523,659,784,1046].forEach((frequency,index)=>{
+
+  setTimeout(()=>{
+
+   sound(frequency,.45,'sine',.2);
+
+  },index*130);
+
+ });
+
+}
+
+/* WORLD MANAGEMENT */
+
+function clearWorld(){
+
+ while(world.children.length){
+
+  const object=world.children[0];
+
+  world.remove(object);
+
+  object.traverse?.(child=>{
+
+   if(child.geometry)child.geometry.dispose();
+
+   if(Array.isArray(child.material)){
+
+    child.material.forEach(m=>m.dispose());
+
+   }else if(child.material){
+
+    child.material.dispose();
+
+   }
+
+  });
+
+ }
+
+ ball=null;
+
+}
+
+function enterWorld(type,name){
+
+ unlockAudio();
+
+ document.querySelector('#loading').style.display='block';
+
+ document.querySelector('#menu').style.display='none';
+
+ document.querySelector('#parks').style.display='none';
+
+ document.querySelector('#settings').style.display='none';
+
+ document.querySelector('#hud').style.display='block';
+
+ document.querySelector('#exit').style.display='block';
+
+ document.querySelector('#hint').style.display='block';
+
+ document.querySelector('#crosshair').style.display='block';
+
+ document.querySelector('#mode').textContent=name.toUpperCase();
+
+ clearWorld();
+
+ gameMode=type;
+
+ score=0;
+
+ document.querySelector('#score').textContent='0 - 0';
+
+ camera.position.set(0,1.7,8);
+
+ camera.rotation.set(0,0,0);
+
+ if(type==='football'){
+
+  makePitch();
+
+  createBall();
+
+  whistleSound();
+
+ }else{
+
+  makeCity();
+
+  createBall();
+
+ }
+
+ document.querySelector('#loading').style.display='none';
+
+}
+
+/* MENU FUNCTIONS */
+
+window.showParks=()=>{
+
+ document.querySelector('#parks').style.display='block';
+
+};
+
+window.closeParks=()=>{
+
+ document.querySelector('#parks').style.display='none';
+
+};
+
+window.openSettings=()=>{
+
+ document.querySelector('#settings').style.display='block';
+
+};
+
+window.closeSettings=()=>{
+
+ document.querySelector('#settings').style.display='none';
+
+};
+
+window.startFootball=(name)=>{
+
+ enterWorld('football',name);
+
+};
+
+window.startCity=()=>{
+
+ enterWorld('city','Open World');
+
+};
+
+window.exitWorld=()=>{
+
+ gameMode='none';
+
+ document.querySelector('#menu').style.display='flex';
+
+ document.querySelector('#parks').style.display='none';
+
+ document.querySelector('#settings').style.display='none';
+
+ document.querySelector('#hud').style.display='none';
+
+ document.querySelector('#exit').style.display='none';
+
+ document.querySelector('#hint').style.display='none';
+
+ document.querySelector('#crosshair').style.display='none';
+
+ clearWorld();
+
+};
+
+/* DESKTOP CONTROLS */
+
+addEventListener('keydown',event=>{
+
+ keys[event.key.toLowerCase()]=true;
+
+ if(event.key==='Escape'){
+
+  window.exitWorld();
+
+ }
+
+});
+
+addEventListener('keyup',event=>{
+
+ keys[event.key.toLowerCase()]=false;
+
+});
+
+let mouseLocked=false;
+
+let yaw=0;
+
+let pitch=0;
+
+renderer.domElement.addEventListener('click',()=>{
+
+ if(gameMode==='none')return;
+
+ if(gameMode==='football'&&ball){
+
+  const now=performance.now();
+
+  if(now-lastKick>350){
+
+   lastKick=now;
+
+   const direction=new THREE.Vector3(0,0,-1);
+
+   direction.applyQuaternion(camera.quaternion);
+
+   ballVelocity.add(direction.multiplyScalar(10));
+
+   ballVelocity.y+=3.2;
+
+   kickSound();
+
+  }
+
+ }
+
+});
+
+document.addEventListener('mousemove',event=>{
+
+ if(!mouseLocked)return;
+
+ yaw-=event.movementX*.002;
+
+ pitch-=event.movementY*.002;
+
+ pitch=Math.max(-1.3,Math.min(1.3,pitch));
+
+ camera.rotation.order='YXZ';
+
+ camera.rotation.y=yaw;
+
+ camera.rotation.x=pitch;
+
+});
+
+renderer.domElement.addEventListener('dblclick',()=>{
+
+ if(gameMode!=='none'&&!renderer.xr.isPresenting){
+
+  renderer.domElement.requestPointerLock?.();
+
+  mouseLocked=true;
+
+ }
+
+});
+
+document.addEventListener('pointerlockchange',()=>{
+
+ mouseLocked=document.pointerLockElement===renderer.domElement;
+
+});
+
+/* GAME UPDATE */
+
+function update(delta){
+
+ if(gameMode==='none')return;
+
+ const speed=7*delta;
+
+ const forward=new THREE.Vector3(0,0,-1);
+
+ forward.applyQuaternion(camera.quaternion);
+
+ forward.y=0;
+
+ forward.normalize();
+
+ const right=new THREE.Vector3(1,0,0);
+
+ right.applyQuaternion(camera.quaternion);
+
+ right.y=0;
+
+ right.normalize();
+
+ if(keys.w||keys.arrowup){
+
+  camera.position.addScaledVector(forward,speed);
+
+ }
+
+ if(keys.s||keys.arrowdown){
+
+  camera.position.addScaledVector(forward,-speed);
+
+ }
+
+ if(keys.a||keys.arrowleft){
+
+  camera.position.addScaledVector(right,-speed);
+
+ }
+
+ if(keys.d||keys.arrowright){
+
+  camera.position.addScaledVector(right,speed);
+
+ }
+
+ if(!renderer.xr.isPresenting){
+
+  camera.position.y=1.7;
+
+ }
+
+ if(ball){
+
+  ballVelocity.y-=9.8*delta;
+
+  ball.position.addScaledVector(ballVelocity,delta);
+
+  if(ball.position.y<.35){
+
+   ball.position.y=.35;
+
+   if(Math.abs(ballVelocity.y)>1.2){
+
+    ballVelocity.y*=-.48;
+
+   }else{
+
+    ballVelocity.y=0;
+
+   }
+
+   ballVelocity.x*=.985;
+
+   ballVelocity.z*=.985;
+
+  }
+
+  ball.rotation.x+=ballVelocity.z*delta*1.8;
+
+  ball.rotation.z-=ballVelocity.x*delta*1.8;
+
+  // Pitch boundaries
+
+  if(Math.abs(ball.position.x)>28){
+
+   ballVelocity.x*=-.65;
+
+   ball.position.x=Math.sign(ball.position.x)*28;
+
+  }
+
+  if(Math.abs(ball.position.z)>19){
+
+   ballVelocity.z*=-.65;
+
+   ball.position.z=Math.sign(ball.position.z)*19;
+
+  }
+
+  // Goal detection
+
+  if(
+
+   ball.position.z<-16&&
+
+   Math.abs(ball.position.x)<4&&
+
+   ball.position.y<2.5
+
+  ){
+
+   score++;
+
+   document.querySelector('#score').textContent=score+' - 0';
+
+   goalSound();
+
+   ball.position.set(0,.36,-3);
+
+   ballVelocity.set(0,0,0);
+
+  }
+
+ }
+
+}
+
+/* VR CONTROLLER MOVEMENT */
+
+function updateVR(delta){
+
+ if(!renderer.xr.isPresenting)return;
+
+ const session=renderer.xr.getSession();
+
+ if(!session)return;
+
+ const gamepads=[...session.inputSources]
+
+  .filter(source=>source.gamepad)
+
+  .map(source=>source.gamepad);
+
+ for(const pad of gamepads){
+
+  const axes=pad.axes;
+
+  if(axes.length>=4){
+
+   const moveX=axes[2]||0;
+
+   const moveY=axes[3]||0;
+
+   const direction=new THREE.Vector3(
+
+    moveX,0,-moveY
+
+   );
+
+   direction.applyQuaternion(camera.quaternion);
+
+   direction.y=0;
+
+   if(direction.lengthSq()>.01){
+
+    direction.normalize();
+
+    camera.position.addScaledVector(
+
+     direction,6*delta
+
+    );
+
+   }
+
+   if(pad.buttons?.[0]?.pressed&&ball){
+
+    const now=performance.now();
+
+    if(now-lastKick>500){
+
+     lastKick=now;
+
+     const direction=new THREE.Vector3(0,0,-1);
+
+     direction.applyQuaternion(camera.quaternion);
+
+     ballVelocity.add(direction.multiplyScalar(9));
+
+     ballVelocity.y+=3;
+
+     kickSound();
+
+    }
+
+   }
+
+  }
+
+ }
+
+}
+
+/* RENDER LOOP */
+
+renderer.setAnimationLoop(()=>{
+
+ const delta=Math.min(clock.getDelta(),.04);
+
+ update(delta);
+
+ updateVR(delta);
+
+ renderer.render(scene,camera);
+
+});
+
+addEventListener('resize',()=>{
+
+ camera.aspect=innerWidth/innerHeight;
+
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+
+});
+
+</script>
+
+</body>
+
+</html>   
